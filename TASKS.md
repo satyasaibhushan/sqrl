@@ -12,15 +12,18 @@ The immediately useful piece — a tool for Claude Code that understands your My
 - [x] Create example `sqrl.yml` with sample schema
 
 ### 1.2 Config Parser (`src/core/config.ts`)
-- [ ] Define TypeScript types for `sqrl.yml` schema
-  - [ ] `SqrlConfig` (root)
-  - [ ] `ConnectionConfig` (host, port, db, credentials)
-  - [ ] `TableConfig` (description, columns)
-  - [ ] `ColumnConfig` (pii tier, token prefix, links_to, description)
-- [ ] Implement YAML parser with Zod validation
-- [ ] Support environment variable interpolation (`${VAR_NAME}`)
-- [ ] Handle missing/malformed config with clear error messages
-- [ ] Unit tests for config parsing
+- [x] Define TypeScript types for `sqrl.yml` schema
+  - [x] `SqrlConfig` (root)
+  - [x] `ConnectionConfig` (host, port, db, credentials)
+  - [x] `TableConfig` (description, columns)
+  - [x] `ColumnConfig` (pii tier, token prefix, links_to, description)
+- [x] Implement YAML parser with Zod validation
+- [x] Support environment variable interpolation (`${VAR_NAME}`)
+- [x] Handle missing/malformed config with clear error messages
+- [x] Unit tests for config parsing
+- [ ] **Update**: Migrate to new format — tables nested under connections (see ARCHITECTURE.md)
+- [ ] **Update**: Add `writeConfig()` — serialize `SqrlConfig` back to YAML (for init wizard)
+- [ ] **Update**: Add `.env` file loading from project directory
 
 ### 1.3 MySQL Connection (`src/core/connection.ts`)
 - [ ] Connection pool setup using `mysql2/promise`
@@ -78,34 +81,60 @@ The immediately useful piece — a tool for Claude Code that understands your My
 - [ ] Report: type mismatches between config and DB
 - [ ] Formatted output for CLI (color-coded, counts)
 
-### 1.8 MCP Server (`src/mcp/server.ts`)
+### 1.8 Project Manager (`src/core/project-manager.ts`)
+- [ ] Define project directory structure (`~/.sqrl/projects/<name>/`)
+- [ ] `createProject(name)` — create project folder
+- [ ] `listProjects()` — list all projects in `~/.sqrl/projects/`
+- [ ] `resolveProject(name)` — return paths to `sqrl.yml` and `.env` for a project
+- [ ] `projectExists(name)` — check if a project exists
+- [ ] Load `.env` from project directory into `process.env` before config parsing
+- [ ] Unit tests
+
+### 1.9 Init Wizard (`src/cli/init-wizard.ts`)
+- [ ] Interactive prompts (use `@inquirer/prompts`)
+- [ ] Step 1: Project name — validate uniqueness, create folder
+- [ ] Step 2: Connection credentials — host, port, user, password
+- [ ] Step 3: Connect and `SHOW DATABASES` — display list with checkboxes
+- [ ] Step 4: For each selected DB, `SHOW TABLES` — display list with checkboxes
+  - [ ] Each selected DB becomes a connection entry (same creds, different `database` field)
+- [ ] Step 5: For each selected table, `SHOW COLUMNS` — display columns
+  - [ ] User classifies each column: PII tier, token prefix, description, links_to
+- [ ] Step 6: Write `sqrl.yml` + `.env` to project folder
+- [ ] Handle connection failures gracefully (retry prompt)
+- [ ] Handle Ctrl+C cleanly (remove partial project folder)
+
+### 1.10 Config Modifier (`sqrl config`)
+- [ ] Load existing project config
+- [ ] Add new connections (same wizard steps 2-5)
+- [ ] Reclassify columns in existing tables
+- [ ] Add newly discovered tables (re-introspect DB, show only unclassified tables)
+- [ ] Remove stale connections/tables
+- [ ] Write updated `sqrl.yml` back to disk
+
+### 1.11 MCP Server (`src/mcp/server.ts`)
 - [ ] MCP server setup using `@modelcontextprotocol/sdk`
 - [ ] Register all tools with Zod schemas for arguments
 - [ ] Wire tools to core engine (connection, executor, PII gate)
 - [ ] `query` tool — execute SQL, return tokenized results
-- [ ] `describe_table` tool — return schema + annotations from config
-- [ ] `explain_column` tool — return description, PII tier, relationships
-- [ ] `find_related` tool — follow `links_to` chains, return tokenized linked rows
-- [ ] `list_tables` tool — return all tables with descriptions
-- [ ] `check_schema` tool — run schema diff, return unclassified columns
 - [ ] Include `business_rules` in system context for all tool calls
 - [ ] Error handling for invalid SQL, connection failures, unknown tables
 
-### 1.9 CLI (`src/cli/index.ts`)
-- [ ] `sqrl serve` — start MCP server (stdio transport for Claude Code)
-- [ ] `sqrl serve --config <path>` — specify config file path
-- [ ] `sqrl check` — run schema checker, print diff report
-- [ ] `sqrl check --connection <name>` — check specific connection
-- [ ] Argument parsing (use `commander` or `yargs`)
-- [ ] Helpful error messages for missing config, bad credentials, etc.
+### 1.12 CLI (`src/cli/index.ts`)
+- [ ] `sqrl init` — run init wizard (1.9)
+- [ ] `sqrl serve --project <name>` — start MCP server for a project
+- [ ] `sqrl config --project <name>` — run config modifier (1.10)
+- [ ] `sqrl check --project <name>` — run schema checker, print diff report
+- [ ] `sqrl projects` — list all projects
+- [ ] Argument parsing (use `commander`)
+- [ ] Helpful error messages for missing project, bad credentials, etc.
 
-### 1.10 Integration Testing
+### 1.13 Integration Testing
 - [ ] End-to-end test: load config -> connect to test DB -> run query -> verify tokenization
 - [ ] Test MCP server with mock client
 - [ ] Test schema checker against a test database
 - [ ] Test with real Claude Code (manual)
 
-### 1.11 Documentation & Distribution
+### 1.14 Documentation & Distribution
 - [ ] Write README with setup instructions
 - [ ] Document sqrl.yml format with all options
 - [ ] Add Claude Code configuration snippet
@@ -233,7 +262,6 @@ The agentic layer — natural language debugging with full tokenization, plus ge
 - [ ] Multiple agent chat sessions
 - [ ] Dark mode / theme customization
 - [ ] Database diagram view (ER diagram generated from sqrl.yml links_to)
-- [ ] `sqrl init` command — connects to DB, scaffolds sqrl.yml from information_schema
 - [ ] VS Code extension (alternative to Electron for lighter-weight use)
 - [ ] Support for PostgreSQL (second driver)
 - [ ] Plugin system for custom MCP tools
