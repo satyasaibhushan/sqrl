@@ -14,16 +14,16 @@ The immediately useful piece — a tool for Claude Code that understands your My
 ### 1.2 Config Parser (`src/core/config.ts`)
 - [x] Define TypeScript types for `sqrl.yml` schema
   - [x] `SqrlConfig` (root)
-  - [x] `ConnectionConfig` (host, port, db, credentials)
+  - [x] `ConnectionConfig` (host, port, db, credentials, tables)
   - [x] `TableConfig` (description, columns)
   - [x] `ColumnConfig` (pii tier, token prefix, links_to, description)
 - [x] Implement YAML parser with Zod validation
 - [x] Support environment variable interpolation (`${VAR_NAME}`)
 - [x] Handle missing/malformed config with clear error messages
 - [x] Unit tests for config parsing
-- [ ] **Update**: Migrate to new format — tables nested under connections (see ARCHITECTURE.md)
-- [ ] **Update**: Add `writeConfig()` — serialize `SqrlConfig` back to YAML (for init wizard)
-- [ ] **Update**: Add `.env` file loading from project directory
+- [x] Tables nested under connections (new format)
+- [x] `writeConfig()` — serialize `SqrlConfig` back to YAML (for init wizard)
+- [x] `.env` file loading from project directory (`loadEnvFile()`)
 
 ### 1.3 MySQL Connection (`src/core/connection.ts`)
 - [ ] Connection pool setup using `mysql2/promise`
