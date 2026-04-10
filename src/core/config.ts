@@ -28,12 +28,21 @@ const TableConfigSchema = z.object({
   columns: z.record(z.string(), ColumnConfigSchema),
 });
 
+const SshConfigSchema = z.object({
+  host: z.string(),
+  port: z.number().int().positive().default(22),
+  user: z.string(),
+  password: z.string().optional(),
+  privateKey: z.string().optional(),
+});
+
 const ConnectionConfigSchema = z.object({
   host: z.string(),
   port: z.number().int().positive().default(3306),
   database: z.string(),
   user: z.string(),
   password: z.string(),
+  ssh: SshConfigSchema.optional(),
   tables: z.record(z.string(), TableConfigSchema).default({}),
 });
 
@@ -51,6 +60,7 @@ const SqrlConfigSchema = z.object({
 export type PiiTier = z.infer<typeof PiiTierSchema>;
 export type ColumnConfig = z.infer<typeof ColumnConfigSchema>;
 export type TableConfig = z.infer<typeof TableConfigSchema>;
+export type SshConfig = z.infer<typeof SshConfigSchema>;
 export type ConnectionConfig = z.infer<typeof ConnectionConfigSchema>;
 export type SqrlConfig = z.infer<typeof SqrlConfigSchema>;
 

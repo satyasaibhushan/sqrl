@@ -6,8 +6,8 @@
  */
 
 // Core
-export { loadConfig } from "./core/config.js";
-export { createConnectionPool } from "./core/connection.js";
+export { loadConfig, writeConfig, loadEnvFile } from "./core/config.js";
+export { ConnectionManager, ConnectionError } from "./core/connection.js";
 export { PiiGate } from "./core/pii-gate.js";
 export { QueryExecutor } from "./core/query-executor.js";
 export { SchemaIntrospector } from "./core/schema-introspector.js";

@@ -26,11 +26,12 @@ The immediately useful piece — a tool for Claude Code that understands your My
 - [x] `.env` file loading from project directory (`loadEnvFile()`)
 
 ### 1.3 MySQL Connection (`src/core/connection.ts`)
-- [ ] Connection pool setup using `mysql2/promise`
-- [ ] Support multiple named connections (production, staging, etc.)
-- [ ] Connection health check (ping on startup)
-- [ ] Query timeout configuration
-- [ ] Graceful connection teardown on process exit
+- [x] Connection pool setup using `mysql2/promise`
+- [x] Support multiple named connections (production, staging, etc.)
+- [x] SSH tunnel support (`ssh2`) — password and private key auth
+- [x] Connection health check (ping on startup)
+- [x] Query timeout configuration
+- [x] Graceful connection teardown on process exit (pools + tunnels)
 
 ### 1.4 Query Executor (`src/core/query-executor.ts`)
 - [ ] SQL statement parser — allow SELECT only, reject INSERT/UPDATE/DELETE/DROP/ALTER/TRUNCATE
