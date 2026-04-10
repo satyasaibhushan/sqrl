@@ -1,0 +1,56 @@
+{
+  "name": "sqrl",
+  "version": "0.1.0",
+  "description": "An agentic database tool that deeply understands your MySQL schema — usable as a Claude Code MCP server and as a standalone Electron workbench.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "sqrl": "dist/cli/index.js"
+  },
+  "scripts": {
+    "dev": "vite-node src/cli/index.ts",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "mysql",
+    "mcp",
+    "claude",
+    "pii",
+    "database",
+    "sql"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "commander": "^14.0.3",
+    "js-yaml": "^4.1.1",
+    "mysql2": "^3.21.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^25.6.0",
+    "@vitest/coverage-v8": "^4.1.4",
+    "eslint": "^10.2.0",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.8.2",
+    "typescript": "^6.0.2",
+    "typescript-eslint": "^8.58.1",
+    "vite": "^8.0.8",
+    "vite-node": "^6.0.0",
+    "vitest": "^4.1.4"
+  }
+}

@@ -5,11 +5,11 @@
 The immediately useful piece — a tool for Claude Code that understands your MySQL schema and keeps PII out of LLM context.
 
 ### 1.1 Project Setup
-- [ ] Initialize npm project (`package.json`, `tsconfig.json`)
-- [ ] Set up ESLint + Prettier
-- [ ] Install core dependencies: `@modelcontextprotocol/sdk`, `mysql2`, `js-yaml`, `zod`
-- [ ] Set up project directory structure (`src/core/`, `src/mcp/`, `src/cli/`)
-- [ ] Create example `sqrl.yml` with sample schema
+- [x] Initialize npm project (`package.json`, `tsconfig.json`)
+- [x] Set up ESLint + Prettier
+- [x] Install core dependencies: `@modelcontextprotocol/sdk`, `mysql2`, `js-yaml`, `zod`
+- [x] Set up project directory structure (`src/core/`, `src/mcp/`, `src/cli/`)
+- [x] Create example `sqrl.yml` with sample schema
 
 ### 1.2 Config Parser (`src/core/config.ts`)
 - [ ] Define TypeScript types for `sqrl.yml` schema

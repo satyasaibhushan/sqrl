@@ -1,0 +1,57 @@
+version: "1.0"
+
+connections:
+  production:
+    host: ${PROD_DB_HOST}
+    port: 3306
+    database: myapp_prod
+    user: ${PROD_DB_USER}
+    password: ${PROD_DB_PASS}
+
+  staging:
+    host: 127.0.0.1
+    port: 3306
+    database: myapp_staging
+    user: root
+    password: ${STAGING_DB_PASS}
+
+# Columns that exist in the DB but are NOT listed here
+# get fully redacted in any LLM context. Safe by default.
+unclassified_policy: redact
+
+tables:
+  users:
+    description: "One row per registered user. Soft-deleted via deleted_at."
+    columns:
+      id:          { pii: indirect, token: USER_ID, description: "PK, UUID v4" }
+      email:       { pii: direct,   token: EMAIL,   description: "Login email, unique, lowercase" }
+      name:        { pii: direct,   token: NAME,    description: "Display name" }
+      phone:       { pii: direct,   token: PHONE,   description: "Optional, E.164 format" }
+      plan_tier:   { pii: false,    description: "free | pro | enterprise" }
+      org_id:      { pii: false,    links_to: organizations.id }
+      created_at:  { pii: false }
+      deleted_at:  { pii: false,    description: "NULL = active" }
+
+  organizations:
+    description: "B2B accounts. Users belong via org_members."
+    columns:
+      id:            { pii: false }
+      name:          { pii: false }
+      billing_email: { pii: direct, token: BILLING_EMAIL }
+
+  orders:
+    description: "Immutable purchase records. Corrections via refunds table."
+    columns:
+      id:               { pii: false }
+      user_id:          { pii: indirect, token: USER_ID, links_to: users.id }
+      status:           { pii: false, description: "pending|confirmed|shipped|delivered|cancelled" }
+      total:            { pii: false, description: "USD" }
+      shipping_address: { pii: direct,  token: ADDRESS }
+      created_at:       { pii: false }
+
+business_rules:
+  - "Users belong to orgs via org_members, not directly"
+  - "enterprise plan_tier implies org_id IS NOT NULL"
+  - "Orders are immutable — corrections via refunds table"
+  - "All timestamps UTC"
+  - "Exclude soft-deleted users (deleted_at IS NOT NULL) from most queries"
