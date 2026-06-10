@@ -16,9 +16,12 @@ import { z } from "zod";
 
 const PiiTierSchema = z.union([z.literal("direct"), z.literal("indirect"), z.literal(false)]);
 
+const WriteOpSchema = z.enum(["INSERT", "UPDATE", "DELETE"]);
+
 const ColumnConfigSchema = z.object({
   pii: PiiTierSchema,
   token: z.string().optional(),
+  type: z.string().optional(),
   description: z.string().optional(),
   links_to: z.string().optional(),
 });
@@ -44,6 +47,7 @@ const ConnectionConfigSchema = z.object({
   password: z.string(),
   ssh: SshConfigSchema.optional(),
   tables: z.record(z.string(), TableConfigSchema).default({}),
+  writes: z.record(z.string(), z.array(WriteOpSchema)).default({}),
 });
 
 const SqrlConfigSchema = z.object({
@@ -51,6 +55,7 @@ const SqrlConfigSchema = z.object({
   connections: z.record(z.string(), ConnectionConfigSchema),
   unclassified_policy: z.enum(["redact", "passthrough"]).default("redact"),
   business_rules: z.array(z.string()).default([]),
+  max_rows: z.number().int().positive().default(1000),
 });
 
 // ---------------------------------------------------------------------------
@@ -58,6 +63,7 @@ const SqrlConfigSchema = z.object({
 // ---------------------------------------------------------------------------
 
 export type PiiTier = z.infer<typeof PiiTierSchema>;
+export type WriteOp = z.infer<typeof WriteOpSchema>;
 export type ColumnConfig = z.infer<typeof ColumnConfigSchema>;
 export type TableConfig = z.infer<typeof TableConfigSchema>;
 export type SshConfig = z.infer<typeof SshConfigSchema>;
@@ -166,8 +172,9 @@ export class ConfigError extends Error {
  *               Defaults to `sqrl.yml` in the current working directory.
  * @returns A fully validated `SqrlConfig` with env vars resolved.
  */
-export function loadConfig(path?: string): SqrlConfig {
+export function loadConfig(path?: string, options?: { interpolate?: boolean }): SqrlConfig {
   const resolved = resolve(path ?? "sqrl.yml");
+  const interpolate = options?.interpolate ?? true;
 
   // 0. Load .env from the config file's directory
   loadEnvFile(dirname(resolved));
@@ -184,10 +191,11 @@ export function loadConfig(path?: string): SqrlConfig {
     throw new ConfigError(`Failed to read config file: ${resolved} — ${String(err)}`);
   }
 
-  // 2. Interpolate env vars
+  // 2. Interpolate env vars (skipped when editing the config in place, so
+  //    `${VAR}` placeholders survive a load -> modify -> write round trip)
   let interpolated: string;
   try {
-    interpolated = interpolateEnvVars(rawYaml);
+    interpolated = interpolate ? interpolateEnvVars(rawYaml) : rawYaml;
   } catch (err) {
     if (err instanceof ConfigError) throw err;
     throw new ConfigError(`Failed to interpolate environment variables: ${String(err)}`);

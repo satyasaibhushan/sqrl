@@ -531,6 +531,70 @@ connections:
 // Type-level sanity check
 // ---------------------------------------------------------------------------
 
+describe("write permissions, column types, max_rows", () => {
+  const EXTENDED_YAML = `
+version: "1.0"
+max_rows: 500
+connections:
+  staging:
+    host: 127.0.0.1
+    port: 3306
+    database: myapp_staging
+    user: root
+    password: secret
+    tables:
+      users:
+        columns:
+          id:    { pii: false, type: "bigint" }
+          email: { pii: direct, token: EMAIL, type: "varchar(255)" }
+    writes:
+      audit_log: [INSERT]
+      users: [UPDATE, DELETE]
+`;
+
+  it("should parse per-connection write permissions", () => {
+    const path = writeFixture("extended.yml", EXTENDED_YAML);
+    const config = loadConfig(path);
+
+    const writes = config.connections["staging"]?.writes;
+    expect(writes).toEqual({
+      audit_log: ["INSERT"],
+      users: ["UPDATE", "DELETE"],
+    });
+  });
+
+  it("should default writes to an empty record", () => {
+    const path = writeFixture("valid.yml", VALID_YAML);
+    const config = loadConfig(path);
+
+    expect(config.connections["staging"]?.writes).toEqual({});
+  });
+
+  it("should reject invalid write operations", () => {
+    const bad = EXTENDED_YAML.replace("[INSERT]", "[DROP]");
+    const path = writeFixture("bad-writes.yml", bad);
+
+    expect(() => loadConfig(path)).toThrow(ConfigError);
+  });
+
+  it("should parse optional column types", () => {
+    const path = writeFixture("extended.yml", EXTENDED_YAML);
+    const config = loadConfig(path);
+
+    const users = config.connections["staging"]?.tables["users"];
+    expect(users?.columns["id"]?.type).toBe("bigint");
+    expect(users?.columns["email"]?.type).toBe("varchar(255)");
+  });
+
+  it("should parse max_rows and default it to 1000", () => {
+    const extPath = writeFixture("extended.yml", EXTENDED_YAML);
+    expect(loadConfig(extPath).max_rows).toBe(500);
+
+    const defaultPath = writeFixture("valid.yml", VALID_YAML);
+    expect(loadConfig(defaultPath).max_rows).toBe(1000);
+  });
+});
+
 describe("SqrlConfig types", () => {
   it("should satisfy the expected shape", () => {
     const path = writeFixture("valid.yml", VALID_YAML);

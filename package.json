@@ -6,11 +6,15 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "sqrl": "dist/cli/index.js"
+    "sqrl": "dist/cli.js"
   },
+  "files": [
+    "dist",
+    "sqrl.example.yml"
+  ],
   "scripts": {
     "dev": "vite-node src/cli/index.ts",
-    "build": "tsc && vite build",
+    "build": "vite build && tsc --emitDeclarationOnly",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -33,6 +37,7 @@
     "node": ">=20.0.0"
   },
   "dependencies": {
+    "@inquirer/prompts": "^8.5.2",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "commander": "^14.0.3",
     "js-yaml": "^4.1.1",

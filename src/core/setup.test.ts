@@ -3,6 +3,7 @@ import { PiiGate } from "./pii-gate.js";
 import { QueryExecutor } from "./query-executor.js";
 import { SchemaIntrospector } from "./schema-introspector.js";
 import { SchemaChecker } from "./schema-checker.js";
+import type { ConnectionManager } from "./connection.js";
 
 describe("project setup", () => {
   it("should have vitest configured and running", () => {
@@ -22,12 +23,14 @@ describe("project setup", () => {
   });
 
   it("should instantiate QueryExecutor with configurable max rows", () => {
-    const executor = new QueryExecutor(500);
+    const mockManager = {} as ConnectionManager;
+    const executor = new QueryExecutor(mockManager, 500);
     expect(executor.getMaxRows()).toBe(500);
   });
 
   it("should instantiate SchemaIntrospector with database name", () => {
-    const introspector = new SchemaIntrospector("test_db");
+    const mockManager = {} as ConnectionManager;
+    const introspector = new SchemaIntrospector(mockManager, "staging", "test_db");
     expect(introspector.getDatabase()).toBe("test_db");
   });
 });

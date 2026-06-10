@@ -34,111 +34,133 @@ The immediately useful piece — a tool for Claude Code that understands your My
 - [x] Graceful connection teardown on process exit (pools + tunnels)
 
 ### 1.4 Query Executor (`src/core/query-executor.ts`)
-- [ ] SQL statement parser — allow SELECT only, reject INSERT/UPDATE/DELETE/DROP/ALTER/TRUNCATE
-- [ ] Execute queries via connection pool
-- [ ] Row limit enforcement (configurable max rows per query)
-- [ ] Query timeout handling
-- [ ] Return structured results (column names + rows)
-- [ ] Unit tests for SQL statement validation
+- [x] SQL statement parser — allow SELECT only, reject INSERT/UPDATE/DELETE/DROP/ALTER/TRUNCATE
+- [x] Execute queries via connection pool
+- [x] Row limit enforcement (configurable max rows per query)
+- [x] Query timeout handling (via ConnectionManager)
+- [x] Return structured results (column names + rows)
+- [x] Unit tests for SQL statement validation
+
+### 1.4b Write Gate (`src/core/write-gate.ts`) — DB-MCP parity
+- [x] Per-connection write permissions in `sqrl.yml` (`writes: { table: [INSERT, UPDATE, DELETE] }`)
+- [x] Parse write statements — identify operation + target table
+- [x] Reject writes to tables/operations not in the allowlist
+- [x] Reject UPDATE/DELETE without a WHERE clause
+- [x] Always block DDL and admin statements (ALTER, DROP, CREATE, TRUNCATE, GRANT, ...)
+- [x] Plan/execute flow: `planWrite()` returns a plan id + summary, `executeWrite(planId)` runs it
+- [x] Plans are session-scoped and single-use
+- [x] Unit tests for all validation paths
+
+### 1.4c EXPLAIN support — DB-MCP parity
+- [x] `QueryExecutor.explain()` — run `EXPLAIN <sql>` and return structured results
+- [x] Unit tests
 
 ### 1.5 PII Gate (`src/core/pii-gate.ts`)
-- [ ] Token Vault implementation
+- [x] Token Vault implementation
   - [ ] Forward map: `Map<string, string>` (value -> token)
   - [ ] Reverse map: `Map<string, string>` (token -> value)
   - [ ] Counter map: `Map<string, number>` (prefix -> next sequence)
   - [ ] Session-scoped (new vault per session, never persisted)
-- [ ] `tokenizeRows(rows, tableConfig)` — replace PII values with tokens in query results
+- [x] `tokenizeRows(rows, tableConfig)` — replace PII values with tokens in query results
   - [ ] `pii: direct` columns -> tokenized with typed prefix (`[EMAIL_1]`)
   - [ ] `pii: indirect` columns -> tokenized with typed prefix (`[USER_ID_1]`)
   - [ ] `pii: false` columns -> passthrough
   - [ ] Unclassified columns -> `[REDACTED]` (per `unclassified_policy`)
   - [ ] Consistent tokenization (same value = same token across calls)
-- [ ] `detokenizeSQL(sql)` — replace tokens in LLM-generated SQL with real values
+- [x] `detokenizeSQL(sql)` — replace tokens in LLM-generated SQL with real values
   - [ ] Regex scan for `[PREFIX_N]` patterns
   - [ ] Look up in reverse map
   - [ ] Return de-tokenized SQL ready for MySQL execution
-- [ ] `detokenizeText(text)` — replace tokens in LLM response text for user display
-- [ ] `tokenizeInput(userInput)` — retroactive reconciliation
+- [x] `detokenizeText(text)` — replace tokens in LLM response text for user display
+- [x] `tokenizeInput(userInput)` — retroactive reconciliation
   - [ ] After vault is populated, scan for known PII values in conversation history
   - [ ] Replace with corresponding tokens for subsequent LLM calls
-- [ ] Unit tests for all tokenization paths
-- [ ] Edge case tests:
+- [x] Unit tests for all tokenization paths
+- [x] Edge case tests:
   - [ ] Same value appearing in multiple columns
   - [ ] Token patterns appearing in non-PII data (e.g., a column value that looks like `[EMAIL_1]`)
   - [ ] NULL values in PII columns
   - [ ] Empty strings in PII columns
 
 ### 1.6 Schema Introspector (`src/core/schema-introspector.ts`)
-- [ ] Query `information_schema.COLUMNS` for live DB schema
-- [ ] Query `information_schema.KEY_COLUMN_USAGE` for foreign keys
-- [ ] Build a map of `table -> columns` with types from live DB
-- [ ] Merge live schema with `sqrl.yml` annotations (descriptions, PII flags)
-- [ ] Identify unclassified columns (exist in DB, not in config)
+- [x] Query `information_schema.COLUMNS` for live DB schema
+- [x] Query `information_schema.KEY_COLUMN_USAGE` for foreign keys
+- [x] Build a map of `table -> columns` with types from live DB
+- [x] Merge live schema with `sqrl.yml` annotations (descriptions, PII flags)
+- [x] Identify unclassified columns (exist in DB, not in config)
 
 ### 1.7 Schema Checker (`src/core/schema-checker.ts`)
-- [ ] Diff live DB schema against `sqrl.yml`
-- [ ] Report: columns in DB but not in config (unclassified — potential PII risk)
-- [ ] Report: columns in config but not in DB (stale config)
-- [ ] Report: type mismatches between config and DB
-- [ ] Formatted output for CLI (color-coded, counts)
+- [x] Diff live DB schema against `sqrl.yml`
+- [x] Report: columns in DB but not in config (unclassified — potential PII risk)
+- [x] Report: columns in config but not in DB (stale config)
+- [x] Report: type mismatches between config and DB
+- [x] Formatted output for CLI (color-coded, counts)
 
 ### 1.8 Project Manager (`src/core/project-manager.ts`)
-- [ ] Define project directory structure (`~/.sqrl/projects/<name>/`)
-- [ ] `createProject(name)` — create project folder
-- [ ] `listProjects()` — list all projects in `~/.sqrl/projects/`
-- [ ] `resolveProject(name)` — return paths to `sqrl.yml` and `.env` for a project
-- [ ] `projectExists(name)` — check if a project exists
-- [ ] Load `.env` from project directory into `process.env` before config parsing
-- [ ] Unit tests
+- [x] Define project directory structure (`~/.sqrl/projects/<name>/`)
+- [x] `createProject(name)` — create project folder
+- [x] `listProjects()` — list all projects in `~/.sqrl/projects/`
+- [x] `resolveProject(name)` — return paths to `sqrl.yml` and `.env` for a project
+- [x] `projectExists(name)` — check if a project exists
+- [x] Load `.env` from project directory into `process.env` before config parsing
+- [x] Unit tests
 
 ### 1.9 Init Wizard (`src/cli/init-wizard.ts`)
-- [ ] Interactive prompts (use `@inquirer/prompts`)
-- [ ] Step 1: Project name — validate uniqueness, create folder
-- [ ] Step 2: Connection credentials — host, port, user, password
-- [ ] Step 3: Connect and `SHOW DATABASES` — display list with checkboxes
-- [ ] Step 4: For each selected DB, `SHOW TABLES` — display list with checkboxes
+- [x] Interactive prompts (use `@inquirer/prompts`)
+- [x] Step 1: Project name — validate uniqueness, create folder
+- [x] Step 2: Connection credentials — host, port, user, password
+- [x] Step 3: Connect and `SHOW DATABASES` — display list with checkboxes
+- [x] Step 4: For each selected DB, `SHOW TABLES` — display list with checkboxes
   - [ ] Each selected DB becomes a connection entry (same creds, different `database` field)
-- [ ] Step 5: For each selected table, `SHOW COLUMNS` — display columns
+- [x] Step 5: For each selected table, `SHOW COLUMNS` — display columns
   - [ ] User classifies each column: PII tier, token prefix, description, links_to
-- [ ] Step 6: Write `sqrl.yml` + `.env` to project folder
-- [ ] Handle connection failures gracefully (retry prompt)
-- [ ] Handle Ctrl+C cleanly (remove partial project folder)
+- [x] Step 6: Write `sqrl.yml` + `.env` to project folder
+- [x] Handle connection failures gracefully (retry prompt)
+- [x] Handle Ctrl+C cleanly (remove partial project folder)
 
 ### 1.10 Config Modifier (`sqrl config`)
-- [ ] Load existing project config
-- [ ] Add new connections (same wizard steps 2-5)
-- [ ] Reclassify columns in existing tables
-- [ ] Add newly discovered tables (re-introspect DB, show only unclassified tables)
-- [ ] Remove stale connections/tables
-- [ ] Write updated `sqrl.yml` back to disk
+- [x] Load existing project config
+- [x] Add new connections (same wizard steps 2-5)
+- [x] Reclassify columns in existing tables
+- [x] Add newly discovered tables (re-introspect DB, show only unclassified tables)
+- [x] Remove stale connections/tables
+- [x] Write updated `sqrl.yml` back to disk
 
 ### 1.11 MCP Server (`src/mcp/server.ts`)
-- [ ] MCP server setup using `@modelcontextprotocol/sdk`
-- [ ] Register all tools with Zod schemas for arguments
-- [ ] Wire tools to core engine (connection, executor, PII gate)
-- [ ] `query` tool — execute SQL, return tokenized results
-- [ ] Include `business_rules` in system context for all tool calls
-- [ ] Error handling for invalid SQL, connection failures, unknown tables
+- [x] MCP server setup using `@modelcontextprotocol/sdk`
+- [x] Register all tools with Zod schemas for arguments
+- [x] Wire tools to core engine (connection, executor, PII gate)
+- [x] `query` tool — execute SQL, return tokenized results (de-tokenize inbound SQL first)
+- [x] `list_connections` tool — connection names + database labels, never secrets (DB-MCP parity)
+- [x] `describe_connection` tool — host, database, SSH status, write permissions, never secrets (DB-MCP parity)
+- [x] `list_tables` tool — tables with descriptions from sqrl.yml
+- [x] `describe_table` tool — columns, PII flags, descriptions, links_to
+- [x] `explain` tool — EXPLAIN a query (DB-MCP parity)
+- [x] `plan_write` tool — validate a write against permissions, return plan id + summary (DB-MCP parity)
+- [x] `execute_write` tool — execute a previously planned write by id (DB-MCP parity)
+- [x] `check_schema` tool — diff live DB vs sqrl.yml
+- [x] Include `business_rules` in system context for all tool calls
+- [x] Error handling for invalid SQL, connection failures, unknown tables
 
 ### 1.12 CLI (`src/cli/index.ts`)
-- [ ] `sqrl init` — run init wizard (1.9)
-- [ ] `sqrl serve --project <name>` — start MCP server for a project
-- [ ] `sqrl config --project <name>` — run config modifier (1.10)
-- [ ] `sqrl check --project <name>` — run schema checker, print diff report
-- [ ] `sqrl projects` — list all projects
-- [ ] Argument parsing (use `commander`)
-- [ ] Helpful error messages for missing project, bad credentials, etc.
+- [x] `sqrl init` — run init wizard (1.9)
+- [x] `sqrl serve --project <name>` — start MCP server for a project
+- [x] `sqrl config --project <name>` — run config modifier (1.10)
+- [x] `sqrl check --project <name>` — run schema checker, print diff report
+- [x] `sqrl projects` — list all projects
+- [x] Argument parsing (use `commander`)
+- [x] Helpful error messages for missing project, bad credentials, etc.
 
 ### 1.13 Integration Testing
-- [ ] End-to-end test: load config -> connect to test DB -> run query -> verify tokenization
-- [ ] Test MCP server with mock client
-- [ ] Test schema checker against a test database
+- [x] End-to-end test: load config -> connect to test DB -> run query -> verify tokenization
+- [x] Test MCP server with mock client
+- [x] Test schema checker against a test database
 - [ ] Test with real Claude Code (manual)
 
 ### 1.14 Documentation & Distribution
-- [ ] Write README with setup instructions
-- [ ] Document sqrl.yml format with all options
-- [ ] Add Claude Code configuration snippet
+- [x] Write README with setup instructions
+- [x] Document sqrl.yml format with all options
+- [x] Add Claude Code configuration snippet
 - [ ] Publish to npm as `sqrl` (or scoped `@sqrl/cli`)
 
 ---
